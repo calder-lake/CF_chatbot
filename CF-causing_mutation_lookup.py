@@ -1,90 +1,25 @@
-#!/usr/bin/env python
-# coding: utf-8
-
-# In[1]:
-
-
+from fastapi import FastAPI, HTTPException
+from pydantic import BaseModel
 import pandas as pd
-import numpy as np
 
+app = FastAPI()
 
-# In[4]:
-
-
+# Load your Excel or CSV file
 df = pd.read_csv("CFTR2_30January2026.csv")
-df
 
+# Define what the incoming data looks like
+class Query(BaseModel):
+    variant_name: str
 
-# In[46]:
-
-
-def CF_interpretation(df, variant):
-    df= df
+@app.post("/lookup")
+def interpret_variant(data: Query):
+    variant = data.variant_name.strip()
+    
+    # Your proven function
     for i in range(df.shape[0]):
-        for j in range(4):
-            if df.iloc[i,j] == variant:
-                return df.iloc[i,7]
-
-
-    return "no mutation information found in available data"
-
-
-
-
-
-
-# In[9]:
-
-
-df.shape
-
-
-# In[12]:
-
-
-i=0
-j=0
-df.iloc[i,j]
-
-
-# In[29]:
-
-
-CF_interpretation(df,"1112delT")
-
-
-# In[30]:
-
-
-CF_interpretation(df,"F508del")
-
-
-# In[45]:
-
-
-CF_interpretation(df,"c.-8G>C")
-
-
-# In[32]:
-
-
-CF_interpretation(df,"125G/C")
-
-
-# In[34]:
-
-
-df.iloc[56,]
-
-
-# In[48]:
-
-
-CF_interpretation(df,"cjhlf")
-
-
-# In[ ]:
-
-
-
-
+        for j in range(4): 
+            if str(df.iloc[i, j]).strip() == variant:
+                # Return the result as a clean JSON package
+                return {"status": "success", "result": df.iloc[i, 7]}
+                
+    return {"status": "not_found", "result": "Variant not found"}
